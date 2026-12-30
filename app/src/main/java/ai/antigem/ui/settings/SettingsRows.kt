@@ -1,13 +1,18 @@
 package ai.antigem.ui.settings
 
+import ai.antigem.ui.components.masRowPress
+import ai.antigem.ui.components.rememberMasTapHaptic
 import ai.antigem.ui.settings.components.*
 import ai.antigem.ui.settings.home.HomeChevron
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -65,9 +70,17 @@ internal fun SettingsRow(
     item: SettingsRowItem, index: Int, count: Int, color: Color
 ) {
     val scheme = MaterialTheme.colorScheme
+    val interaction = remember { MutableInteractionSource() }
+    val tapHaptic = rememberMasTapHaptic()
     SettingsCardRow(index, count, color, separatorStart = 56.dp) {
         Row(
-            Modifier.fillMaxWidth().settingsFocusRing().clickable(role = Role.Button, onClick = item.onClick)
+            Modifier.fillMaxWidth().masRowPress(interaction).settingsFocusRing()
+                .clickable(
+                    interactionSource = interaction,
+                    indication = LocalIndication.current,
+                    role = Role.Button,
+                    onClick = { tapHaptic(); item.onClick() }
+                )
                 .heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {

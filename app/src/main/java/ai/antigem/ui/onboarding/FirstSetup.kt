@@ -26,6 +26,7 @@ object FirstSetup {
     private const val KEY_TERMINAL_STYLE = "terminal_style"
     private const val KEY_SAFETY = "safety"
     private const val KEY_MENU_TIP = "menu_tip"
+    private const val KEY_OPTIONAL_SKILLS = "optional_skills_prompted"
 
     /** How the agents get a place to run: picked on the Linux step. */
     enum class Linux { INSTALLED, CHROOT, SERVER, PC, SKIPPED }
@@ -99,6 +100,12 @@ object FirstSetup {
         prefs?.edit()?.apply { if (value == null) remove(KEY_SAFETY) else putString(KEY_SAFETY, value.name) }?.apply()
     }
 
+    val optionalSkillsPrompted: Boolean get() = prefs?.getBoolean(KEY_OPTIONAL_SKILLS, false) ?: false
+
+    fun setOptionalSkillsPrompted(done: Boolean) {
+        prefs?.edit()?.putBoolean(KEY_OPTIONAL_SKILLS, done)?.apply()
+    }
+
     /** The last step was confirmed: the app opens (and its menu shows its tip once). */
     fun finish() {
         prefs?.edit()?.putBoolean(KEY_DONE, true)?.putBoolean(KEY_MENU_TIP, true)?.remove(KEY_STEP)?.commit()
@@ -118,6 +125,7 @@ object FirstSetup {
             .putBoolean(KEY_TERMINAL_ICON, terminalIcon)
             .putString(KEY_TERMINAL_STYLE, terminalStyle)
             .remove(KEY_STEP)
+            .putBoolean(KEY_OPTIONAL_SKILLS, false)
             .putBoolean(KEY_DONE, false)
             .commit()
         _done.value = false

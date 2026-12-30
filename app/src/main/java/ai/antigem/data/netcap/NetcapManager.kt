@@ -477,7 +477,7 @@ object NetcapManager {
                 "(Settings → Network Interceptor) or to turn on \"Agents may start a capture\" there; you can read what they capture."
         }
         if (apps.isEmpty()) return "name the apps to capture (package names)"
-        if (apps.contains(appContext.packageName)) return "AntiGem can't capture its own traffic (agents and the engine run as AntiGem); use the proxy port 127.0.0.1:$proxyPort for terminal tools"
+        if (apps.contains(appContext.packageName)) return "MAS can't capture its own traffic (agents and the engine run as MAS); use the proxy port 127.0.0.1:$proxyPort for terminal tools"
         val missing = apps.filter { runCatching { appContext.packageManager.getPackageInfo(it, 0) }.isFailure }
         if (missing.isNotEmpty()) return "not installed: ${missing.joinToString()}"
         return NetcapVpnService.startCapture(appContext, apps).exceptionOrNull()?.message

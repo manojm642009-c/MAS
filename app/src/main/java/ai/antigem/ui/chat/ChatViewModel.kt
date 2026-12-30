@@ -929,7 +929,18 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                     if (deferred || delivery.steerTurn != null) delivery.defer() else delivery.rejected()
                     return
                 }
-                val blocks = listOfNotNull(memory, note).map(PromptExpansion::hidden)
+                val turnMeta = if (normal && placement != HiddenPlacement.HOLD) {
+                    val activeConv = currentConversation.value
+                    val bgCount = runningCommands.value.count { it.isBackground }
+                    val busyNow = activeConv?.isRunning == true || bgCount > 0 || delivery?.steerTurn != null
+                    ai.antigem.data.context.MasContextOrchestrator.recordAndBuildNote(
+                        chatId = chatId ?: activeConv?.id,
+                        userText = typed,
+                        isRunning = busyNow,
+                        backgroundRunningCount = bgCount,
+                    )
+                } else null
+                val blocks = listOfNotNull(memory, note, turnMeta).map(PromptExpansion::hidden)
                 val prompt = if (normal) expanded else intercepted
                 val prepared = when {
                     blocks.isEmpty() -> prompt

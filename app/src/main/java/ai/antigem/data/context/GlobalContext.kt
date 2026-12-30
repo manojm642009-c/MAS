@@ -57,6 +57,7 @@ object GlobalContext {
         if (sp != null) return
         val p = context.applicationContext.getSharedPreferences("global_context", Context.MODE_PRIVATE)
         PromptVariables.init(context, p)
+        MasContextOrchestrator.init(context)
         filesDir = context.applicationContext.filesDir.absolutePath
         ai.antigem.data.render.RenderBundle.init(context)
         _builtInEnabled.value = p.getBoolean("builtin_enabled", true)
@@ -138,7 +139,7 @@ object GlobalContext {
         append("$h Where you run\n")
         when (runPlace) {
             RunPlace.ANTIGEM -> {
-                append("- Android, in the AntiGem app's built-in Linux environment (Termux packages), as the app's own user. There is no sudo; /tmp, /usr and /etc are not usable.\n")
+                append("- Android, in the MAS app's built-in Linux environment (Termux packages), as the app's own user. There is no sudo; /tmp, /usr and /etc are not usable.\n")
                 append("- Temporary files: use \$TMPDIR ($filesDir/usr/tmp), never /tmp. Install packages with `pkg install <name>`.\n")
                 append("- Home is \$HOME ($filesDir/home); phone storage is /sdcard.\n")
                 append("- Root & phone access: the phone may be rooted (`su -c '…'`), connected to adb (`adb shell …`) or have Shizuku (`rish -c '…'`). Never use any of them on your own; only when the user asks you to.\n\n")
@@ -153,13 +154,13 @@ object GlobalContext {
                 append("- Android's own tools (`termux-*`, `am`, `pm`) are not available here. The phone may be reachable through adb (`adb shell …`), Shizuku (`rish -c '…'`) or its root (`android-su -c '…'`): use them only when the user asks you to.\n\n")
             }
             RunPlace.SERVER -> {
-                append("- On the user's own server (not the phone): the user reads and answers in the AntiGem app on their phone. Paths are paths on the server.\n")
+                append("- On the user's own server (not the phone): the user reads and answers in the MAS app on their phone. Paths are paths on the server.\n")
                 append(ROOT_RULE)
                 append("\n")
             }
             RunPlace.PC -> {
                 val pc = AuthPreferences.pcOverride?.pcName?.takeIf { it.isNotBlank() }
-                append("- On the user's computer${pc?.let { " ($it)" } ?: ""}, through AntiGem for VS Code: right now the user reads and answers on their phone (AntiGem's Connect to PC). Paths are paths on that computer.\n")
+                append("- On the user's computer${pc?.let { " ($it)" } ?: ""}, through Connect to PC: right now the user reads and answers on their phone in MAS. Paths are paths on that computer.\n")
                 append(ROOT_RULE)
                 append("\n")
             }
@@ -173,7 +174,8 @@ object GlobalContext {
         append("$h Asking the user\n")
         append("Request vague or ambiguous? Don't guess: ask with your question tool (e.g. AskUserQuestion), all at once, with a few options.\n\n")
         append("$h Node projects\n")
-        append("New projects: use pnpm (faster, less disk) unless the user says otherwise. Existing npm projects (package-lock.json) stay on npm.")
+        append("New projects: use pnpm (faster, less disk) unless the user says otherwise. Existing npm projects (package-lock.json) stay on npm.\n\n")
+        append(MasContextOrchestrator.standingRulesBlock(h))
     }.trimEnd()
 
     // ------------------------------------------------------------------ what goes where
@@ -278,9 +280,9 @@ object GlobalContext {
         if (!sendFirst && every.isEmpty()) return null
         val intro = when {
             !sendFirst -> null
-            fresh -> "[AntiGem app context: from the app the user chats through, not written by the user. Follow it for this whole chat; it is not repeated.]"
-            known != null -> "[AntiGem app context, updated: it replaces the earlier copy in this chat. Follow it from now on.]"
-            else -> "[AntiGem app context: from the app the user chats through. Follow it from now on in this chat.]"
+            fresh -> "[MAS app context: from the app the user chats through, not written by the user. Follow it for this whole chat; it is not repeated.]"
+            known != null -> "[MAS app context, updated: it replaces the earlier copy in this chat. Follow it from now on.]"
+            else -> "[MAS app context: from the app the user chats through. Follow it from now on in this chat.]"
         }
         return Outgoing(intro, if (sendFirst) app else "", if (sendFirst) own else "", every, fp.takeIf { sendFirst }, variables)
     }
@@ -322,7 +324,7 @@ object GlobalContext {
     /** A section of the Jarvis guide (first message of a Jarvis chat): the built-in context and the user's Jarvis-enabled first-message entries. */
     fun jarvisGuideSection(): String? {
         val parts = mutableListOf<String>()
-        if (_builtInEnabled.value) parts += "## AntiGem app context (for you and every chat you start)\n" + builtInText("###")
+        if (_builtInEnabled.value) parts += "## MAS app context (for you and every chat you start)\n" + builtInText("###")
         ai.antigem.i18n.LanguageManager.aiReplyContext()?.let { parts += it }
         val own = active().filter { it.forJarvis && !it.everyMessage }
         if (own.isNotEmpty()) parts += "## The user's own instructions\n$JARVIS_PRIORITY\n\n" + entriesBlock(own)
@@ -344,7 +346,7 @@ object GlobalContext {
     /** The context for a chat Jarvis starts for a task: the built-in context and the user's Jarvis-enabled entries. */
     fun taskBody(): String? {
         val parts = mutableListOf<String>()
-        if (_builtInEnabled.value) parts += "[AntiGem app context: from the app, not the user. Follow it for this whole chat.]\n\n" + builtInText()
+        if (_builtInEnabled.value) parts += "[MAS app context: from the app, not the user. Follow it for this whole chat.]\n\n" + builtInText()
         ai.antigem.i18n.LanguageManager.aiReplyContext()?.let { parts += it }
         val own = active().filter { it.forJarvis }
         if (own.isNotEmpty()) parts += "## The user's own instructions\n" + entriesBlock(own)

@@ -11,6 +11,7 @@ import ai.antigem.theme.LocalUiSurfaceConfig
 import ai.antigem.ui.foundation.LocalReducedMotion
 import ai.antigem.ui.navigation.LocalBranchActive
 import android.view.View
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -512,6 +513,16 @@ private fun SlidingTabs(
             pages.forEachIndexed { index, tab ->
                 val highlighted = active == index
                 val tint = if (highlighted) accent else ink.copy(alpha = .78f)
+                val iconScale by animateFloatAsState(
+                    targetValue = when {
+                        reduced -> 1f
+                        pressed == index -> 1.12f
+                        highlighted -> 1.06f
+                        else -> 0.96f
+                    },
+                    animationSpec = spring(dampingRatio = 0.62f, stiffness = Spring.StiffnessMedium),
+                    label = "navIconScale"
+                )
                 var focused by remember { mutableStateOf(false) }
                 Box(
                     Modifier.weight(1f).fillMaxHeight().onFocusChanged { focused = it.isFocused }
@@ -519,7 +530,7 @@ private fun SlidingTabs(
                         .semantics { customActions = actions }
                         .selectable(selected == index, role = Role.Tab) { open(tab.id) }
                         .graphicsLayer {
-                            val scale = if (highlighted) 1f + lift.value * .08f else 1f
+                            val scale = iconScale * (1f + lift.value * .04f)
                             scaleX = scale
                             scaleY = scale
                         },

@@ -24,6 +24,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import androidx.compose.animation.core.animateFloat
 import ai.antigem.i18n.L
 import ai.antigem.i18n.LocalLanguageVersion
 
@@ -187,3 +188,91 @@ private fun WordDecoder(shown: androidx.compose.runtime.MutableState<String>, co
         }
     }
 }
+
+/**
+ * Compact animated row shown in chat whenever background tasks/commands are still running
+ * (even after the agent's foreground message has finished), so active background work is always visible.
+ */
+@Composable
+fun BackgroundTaskSpinnerRow(
+    color: Color,
+    taskCount: Int,
+    startedAtMs: Long,
+    modifier: Modifier = Modifier,
+) {
+    val reduced = ai.antigem.ui.foundation.LocalReducedMotion.current
+    val textColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f)
+    val subColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f)
+    val tick = remember { mutableIntStateOf(0) }
+    LaunchedEffect(startedAtMs) {
+        while (true) {
+            delay(1_000L)
+            tick.intValue++
+        }
+    }
+    val elapsedSec = remember(startedAtMs, tick.intValue) {
+        if (startedAtMs > 0L) ((System.currentTimeMillis() - startedAtMs) / 1_000L).coerceAtLeast(0L) else 0L
+    }
+    val elapsedText = remember(elapsedSec) {
+        if (elapsedSec <= 0L) "" else {
+            val m = elapsedSec / 60L
+            val s = elapsedSec % 60L
+            if (m >= 60L) "${m / 60L}h ${m % 60L}m" else "$m:${s.toString().padStart(2, '0')}"
+        }
+    }
+    val angle = if (reduced) 0f else {
+        val transition = androidx.compose.animation.core.rememberInfiniteTransition(label = "bgSpinner")
+        transition.animateFloat(
+            initialValue = 0f,
+            targetValue = 360f,
+            animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+                animation = androidx.compose.animation.core.tween(950, easing = androidx.compose.animation.core.LinearEasing)
+            ),
+            label = "bgSpinnerAngle"
+        ).value
+    }
+    androidx.compose.foundation.layout.Row(
+        modifier = modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
+    ) {
+        Canvas(Modifier.size(16.dp).graphicsLayer { rotationZ = angle }) {
+            val stroke = 2.dp.toPx()
+            drawCircle(
+                color = color.copy(alpha = 0.22f),
+                style = androidx.compose.ui.graphics.drawscope.Stroke(width = stroke)
+            )
+            drawArc(
+                color = color,
+                startAngle = -90f,
+                sweepAngle = 105f,
+                useCenter = false,
+                style = androidx.compose.ui.graphics.drawscope.Stroke(
+                    width = stroke,
+                    cap = androidx.compose.ui.graphics.StrokeCap.Round
+                )
+            )
+        }
+        val label = when {
+            taskCount > 1 -> "Running in background · $taskCount tasks"
+            else -> "Running in background..."
+        }
+        androidx.compose.material3.Text(
+            text = label,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Medium,
+            color = textColor,
+            maxLines = 1
+        )
+        if (elapsedText.isNotEmpty()) {
+            androidx.compose.material3.Text(
+                text = elapsedText,
+                fontSize = 12.sp,
+                fontFamily = FontFamily.Monospace,
+                color = subColor,
+                maxLines = 1
+            )
+        }
+    }
+}
+

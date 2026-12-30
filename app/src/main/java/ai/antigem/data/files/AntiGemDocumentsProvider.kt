@@ -254,7 +254,7 @@ class AntiGemDocumentsProvider : DocumentsProvider() {
 
     override fun onCreate(): Boolean = true
 
-    private fun ctx(): Context = context ?: throw FileNotFoundException("AntiGem is starting")
+    private fun ctx(): Context = context ?: throw FileNotFoundException("MAS is starting")
 
     /**
      * Runs a provider call and turns any failure into an exception a client understands (and that never takes the
@@ -291,7 +291,7 @@ class AntiGemDocumentsProvider : DocumentsProvider() {
                 c.newRow()
                     .add(Root.COLUMN_ROOT_ID, ROOT_HOME)
                     .add(Root.COLUMN_DOCUMENT_ID, "$ROOT_HOME:")
-                    .add(Root.COLUMN_TITLE, "AntiGem")
+                    .add(Root.COLUMN_TITLE, "MAS")
                     .add(Root.COLUMN_SUMMARY, L.files.antiGemDocumentsProvider.homeFolder)
                     .add(Root.COLUMN_FLAGS, flags)
                     .add(Root.COLUMN_ICON, icon)
@@ -302,7 +302,7 @@ class AntiGemDocumentsProvider : DocumentsProvider() {
                 c.newRow()
                     .add(Root.COLUMN_ROOT_ID, ROOT_CHROOT)
                     .add(Root.COLUMN_DOCUMENT_ID, "$ROOT_CHROOT:${ch.home}")
-                    .add(Root.COLUMN_TITLE, "AntiGem Ubuntu")
+                    .add(Root.COLUMN_TITLE, "MAS Ubuntu")
                     .add(Root.COLUMN_SUMMARY, ch.home)
                     .add(Root.COLUMN_FLAGS, flags)
                     .add(Root.COLUMN_ICON, icon)

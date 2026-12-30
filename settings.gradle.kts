@@ -7,7 +7,7 @@ pluginManagement {
                 includeGroupByRegex("com\\.google.*")
             }
         }
-        mavenCentral()
+        maven("https://maven-central.storage-download.googleapis.com/maven2/")
         gradlePluginPortal()
     }
 }
@@ -21,13 +21,9 @@ dependencyResolutionManagement {
                 includeGroupByRegex("com\\.google.*")
             }
         }
-        mavenCentral()
+        maven("https://maven-central.storage-download.googleapis.com/maven2/")
         maven("https://jitpack.io")
     }
-}
-
-plugins {
-    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
 
 rootProject.name = "Gemini"

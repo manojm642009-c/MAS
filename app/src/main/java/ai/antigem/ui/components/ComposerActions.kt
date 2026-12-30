@@ -162,8 +162,17 @@ internal fun ComposerButton(
         ComposerAction.Transcribe -> L.components.chatInputBar.recordAndTranscribe
         else -> L.common.send
     }
+    val interaction = remember(action, blocked, warning) {
+        androidx.compose.foundation.interaction.MutableInteractionSource()
+    }
+    val tapHaptic = rememberMasTapHaptic()
     Box(modifier, contentAlignment = Alignment.Center) {
-        Box(Modifier.size(32.dp).background(fill, CircleShape), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier.size(32.dp)
+                .masTapScale(interaction, pressedScale = 0.88f, pressedAlpha = 0.92f)
+                .background(fill, CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
             AnimatedContent(
                 targetState = action,
                 transitionSpec = {
@@ -185,7 +194,13 @@ internal fun ComposerButton(
         // if, for example, the agent finishes before a finger lifts from Queue.
         key(action, blocked, warning) {
             Box(Modifier.matchParentSize().clip(CircleShape)
-                .clickable(enabled = action != ComposerAction.Inactive, role = Role.Button, onClick = onClick)
+                .clickable(
+                    interactionSource = interaction,
+                    indication = androidx.compose.foundation.LocalIndication.current,
+                    enabled = action != ComposerAction.Inactive,
+                    role = Role.Button,
+                    onClick = { tapHaptic(); onClick() }
+                )
                 .semantics {
                     contentDescription = label
                     if (blocked != null) stateDescription = blocked

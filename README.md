@@ -1,284 +1,237 @@
 <div align="center">
 
-<img src="docs/readme/icon.svg" alt="AntiGem app icon" width="112">
+<img src="docs/readme/mas_icon.jpg" alt="MAS app icon" width="128" style="border-radius: 24px;">
 
-# AntiGem
+# MAS
 
-*A gem that defies gravity. A full coding environment, light enough to carry in your pocket.*
+*A full open-source AI coding workspace, multi-agent IDE, voice assistant, and Linux terminal for Android.*
 
-**An AI coding workspace for Android: Antigravity, Claude Code, OpenCode, Codex and DeepSeek Harness agents, a real Linux terminal, a code editor and a browser the agent can control, all in one app.**
+**Run Antigravity, Claude Code, OpenCode, Codex, DeepSeek Harness, and on-device models alongside a real Termux Linux terminal, code editor, controllable browser, Jarvis voice assistant, and floating animated assistant character — all inside one Android APK.**
 
-[![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](https://developer.android.com/jetpack/compose)
-[![Go](https://img.shields.io/badge/Bridge-Go-00ADD8?style=flat-square&logo=go&logoColor=white)](https://go.dev)
+[![Platform](https://img.shields.io/badge/Platform-Android%207%2B%20(arm64%20%2F%20x86__64)-3DDC84?style=flat-square&logo=android&logoColor=white)](#building-from-source)
+[![Kotlin](https://img.shields.io/badge/UI-Kotlin%20%2B%20Jetpack%20Compose-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](https://developer.android.com/jetpack/compose)
+[![Go](https://img.shields.io/badge/Bridge-Go%201.26-00ADD8?style=flat-square&logo=go&logoColor=white)](https://go.dev)
 [![License](https://img.shields.io/badge/License-GPLv3-blue?style=flat-square)](LICENSE)
-[![Releases](https://img.shields.io/github/v/release/antigem/antigem?style=flat-square&label=Download)](https://github.com/antigem/antigem/releases)
-[![Total GitHub release downloads](https://img.shields.io/github/downloads/antigem/antigem/total?style=flat-square&label=Downloads&color=blue)](#github-downloads)
-
-[Download](https://github.com/antigem/antigem/releases) · [Website](https://antigem.github.io/) · [Docs & guides](https://antigem.github.io/docs/) · [Changelog](CHANGELOG.md) · [AntiGem for PC](https://github.com/antigem/antigem_for_pc) · [Plugin SDK](extension_docs/README.md) · [Discord](https://discord.gg/pJvvTDTc6G) · [WhatsApp community](https://chat.whatsapp.com/IGQX8q9zSVV0RarG70sclV) · [Donate](https://buymemomo.com/antigem)
 
 <br>
 
-[![Join the AntiGem Discord](https://img.shields.io/badge/Join%20the%20AntiGem%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/pJvvTDTc6G)
-
-**Get help, share what you build, request features and hear about new releases first.**
-
-<br>
-
-<img src="docs/readme/hero.webp" alt="AntiGem on a phone: code editor, live browser preview, Claude Code chat, Linux terminal and model picker" width="100%">
+<img src="docs/readme/hero.webp" alt="MAS mobile workspace: code editor, live browser preview, AI chat, Linux terminal and model picker" width="100%">
 
 </div>
 
 ---
 
-> **A small confession about the UI**
->
-> Every night I look at AntiGem and think, “I finally nailed the design.” Every morning I open it and think, “Who made this button so ugly?” I checked `git blame`. It’s me. Again.
->
-> Starting with the next release, I’m taking my design cues from [Eta](https://github.com/Mangi-11/Eta). [Mangi-11](https://github.com/Mangi-11) has a much better eye for the little things, right down to how a menu opens. I’m using Eta as the reference for the whole UI, starting with [chat and the sidebar](docs/eta_ui_guide/README.md). Thanks for making such a lovely app and sharing how it works.
+## Overview
 
-AI contributors working on the redesign should update the [progress tracker](docs/eta_ui_guide/PROGRESS.md) after each phase and follow the [phone testing workflow](docs/eta_ui_guide/README.md#ai-workflow-and-phone-testing) before moving on.
+**MAS** (`ai.mas.app`) is an open-source Android AI coding environment built on top of [antigem/antigem](https://github.com/antigem/antigem) (GPLv3), customized with:
 
-## See it in action
-
-<div align="center">
-
-A full tour on a real phone: launch, chats, settings and themes, then Claude Code builds an animated solar system from one prompt, and it runs in the app's own terminal and browser. Real recording, sped up.
-
-<video src="https://github.com/user-attachments/assets/821731b9-9713-4988-b358-09dc62aef006" width="360" controls autoplay loop muted playsinline></video>
-
-</div>
+- **MAS rebrand & custom visual identity** — obsidian-indigo crystal **M** adaptive launcher icon, matching launch splash, **MAS** wordmark, monochrome notification icon, and updated labels across the app and built-in guide.
+- **Tactile UI polish** — lightweight GPU-accelerated spring press animations and subtle haptics across Settings rows, composer action buttons, header buttons, and bottom navigation tabs ([`MasTapMotion.kt`](app/src/main/java/ai/antigem/ui/components/MasTapMotion.kt)) while keeping the familiar layout intact.
+- **Live running indicators** —
+  - Animated **in-chat background task row** (`BackgroundTaskSpinnerRow`) with rotating arc, task count, and elapsed timer whenever background work is running after a foreground reply finishes.
+  - Animated **Sessions drawer loading ring** (`DrawerRunningSpinner`) replacing static status dots (blue ring for active foreground turns, amber ring for background work).
+- **Context & thread continuity layer** — [`MasContextOrchestrator.kt`](app/src/main/java/ai/antigem/data/context/MasContextOrchestrator.kt) wired into `GlobalContext`, `ChatViewModel`, and `AgentMemory` (with saved chat history enabled by default).
+- **Optional downloadable skills popup** — clean setup dialog ([`OptionalSkillsDialog.kt`](app/src/main/java/ai/antigem/ui/onboarding/OptionalSkillsDialog.kt)) that asks users after environment setup if they want to download the two optional skill archives from [`optional_skills/`](optional_skills/) instead of pre-bundling them in the APK.
 
 ---
 
-## Screenshots
+## Reference Screenshots
 
 <table>
   <tr>
-    <td colspan="4" align="center"><b>🤖 Agents that actually code</b></td>
+    <td colspan="4" align="center"><b>Multi-Agent Coding & Live Execution</b></td>
   </tr>
   <tr>
-    <td align="center" width="25%"><img src="docs/readme/screens/agent_picker.webp" alt="Pick Antigravity, Claude Code, OpenCode or Codex" width="200"><br><sub>Pick your agent</sub></td>
-    <td align="center" width="25%"><img src="docs/readme/screens/chat_agent_working.webp" alt="Claude Code working: thinking, to-do list and file edits" width="200"><br><sub>Thinking, to-dos and live edits</sub></td>
-    <td align="center" width="25%"><img src="docs/readme/screens/chat_agent_summary.webp" alt="Claude Code summary with token stats" width="200"><br><sub>Tool cards and token stats</sub></td>
-    <td align="center" width="25%"><img src="docs/readme/screens/model_picker_usage.webp" alt="Model picker with 5-hour and weekly plan usage" width="200"><br><sub>Models and plan usage</sub></td>
+    <td align="center" width="25%"><img src="docs/readme/screens/agent_picker.webp" alt="Agent picker" width="200"><br><sub>Pick your agent</sub></td>
+    <td align="center" width="25%"><img src="docs/readme/screens/chat_agent_working.webp" alt="Agent working live" width="200"><br><sub>Live thinking & edits</sub></td>
+    <td align="center" width="25%"><img src="docs/readme/screens/chat_agent_summary.webp" alt="Tool cards and summary" width="200"><br><sub>Tool cards & token stats</sub></td>
+    <td align="center" width="25%"><img src="docs/readme/screens/model_picker_usage.webp" alt="Model picker and quotas" width="200"><br><sub>Models & usage limits</sub></td>
   </tr>
   <tr>
-    <td colspan="4" align="center"><b>🛠️ Build, run and preview on the phone</b></td>
+    <td colspan="4" align="center"><b>Code Editor, Terminal & Built-in Browser</b></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/readme/screens/code_editor.webp" alt="Code editor with tabs and syntax highlighting" width="200"><br><sub>Code editor</sub></td>
-    <td align="center"><img src="docs/readme/screens/terminal_fastfetch.webp" alt="Linux terminal running fastfetch and a web server" width="200"><br><sub>Real Linux terminal</sub></td>
-    <td align="center"><img src="docs/readme/screens/browser_live_preview.webp" alt="Built-in browser previewing the app the agent built" width="200"><br><sub>Live preview in the browser</sub></td>
-    <td align="center"><img src="docs/readme/screens/solar_system.webp" alt="Animated solar system the agent built from one prompt" width="200"><br><sub>Built from one prompt</sub></td>
+    <td align="center"><img src="docs/readme/screens/code_editor.webp" alt="Code editor" width="200"><br><sub>Code editor</sub></td>
+    <td align="center"><img src="docs/readme/screens/terminal_fastfetch.webp" alt="Termux terminal" width="200"><br><sub>Linux terminal</sub></td>
+    <td align="center"><img src="docs/readme/screens/browser_live_preview.webp" alt="Built-in browser" width="200"><br><sub>Live browser preview</sub></td>
+    <td align="center"><img src="docs/readme/screens/solar_system.webp" alt="Generated app preview" width="200"><br><sub>Built on the phone</sub></td>
   </tr>
   <tr>
-    <td colspan="4" align="center"><b>⚙️ Make it yours</b></td>
+    <td colspan="4" align="center"><b>Themes, Settings, MCP & Jarvis</b></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/readme/screens/themes_light.webp" alt="Theme gallery with light and dark themes" width="200"><br><sub>Light and dark themes</sub></td>
+    <td align="center"><img src="docs/readme/screens/themes_light.webp" alt="Themes gallery" width="200"><br><sub>Light & dark themes</sub></td>
     <td align="center"><img src="docs/readme/screens/settings.webp" alt="Settings" width="200"><br><sub>Settings</sub></td>
-    <td align="center"><img src="docs/readme/screens/mcp_presets.webp" alt="One-tap MCP server presets" width="200"><br><sub>One-tap MCP servers</sub></td>
-    <td align="center"><img src="docs/readme/screens/jarvis_settings.webp" alt="Jarvis voice assistant settings" width="200"><br><sub>Jarvis voice assistant</sub></td>
+    <td align="center"><img src="docs/readme/screens/mcp_presets.webp" alt="MCP presets" width="200"><br><sub>One-tap MCP servers</sub></td>
+    <td align="center"><img src="docs/readme/screens/jarvis_settings.webp" alt="Jarvis voice assistant" width="200"><br><sub>Jarvis voice settings</sub></td>
   </tr>
 </table>
 
 ---
 
-## What you get
+## How the App Is Built (Architecture)
 
-A short tour of everything in the app. Every title opens its full guide on the [website](https://antigem.github.io/docs/). For AI tools, the whole documentation is also one text file: [llms-full.txt](https://antigem.github.io/llms-full.txt) (index: [llms.txt](https://antigem.github.io/llms.txt)).
+MAS runs **entirely on the Android device** over loopback (`127.0.0.1`) with **no proprietary MAS backend server and no analytics/telemetry** (TelemetryDeck was removed in upstream `2.0.8-beta.2`).
 
-### Five coding agents
+```text
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                       MAS Android App (Kotlin / Compose)                     │
+│  Chat · IDE · Terminal · Browser (CDP :9222) · Jarvis · Pets · Notes · Teams │
+│           Local MCP Host (AndroidLocalBridgeServer @ 127.0.0.1:8767+)        │
+└──────────────────────────┬───────────────────────────────┬───────────────────┘
+                           │ HTTP / WebSocket              │ gRPC over HTTP/2
+                           │ 127.0.0.1:1236 / 1238 / 1240  │ 127.0.0.1:1237+
+┌──────────────────────────┴──────────────────────┐   ┌────┴───────────────────┐
+│             agy_ide_bridge (Go 1.26)            │   │    Antigravity Hub     │
+│   Bundled in APK as .xz · runs in Termux/chroot │├──►│       agy --hub        │
+│   Git · Files · Memory · Checkpoints · Plugins  │   │  (Google's agy CLI)    │
+│   Supervises all agent CLIs & relays events     │   └────────────────────────┘
+└────────┬────────────────┬────────────────┬──────┴───────────┬────────────────┘
+         │ NDJSON stdio   │ HTTP + SSE     │ JSON-RPC stdio   │ JSON-RPC + UDS
+┌────────┴───────┐ ┌──────┴───────┐ ┌──────┴───────┐ ┌────────┴────────┐
+│  Claude Code   │ │   OpenCode   │ │    Codex     │ │ DeepSeek Harness│
+│ 1 proc / chat  │ │opencode serve│ │codex app-srv │ │ dsh --profile   │
+└────────────────┘ └──────────────┘ └──────────────┘ └─────────────────┘
 
-Each one is the real CLI of its maker, running in the app's Linux environment. The app reads their structured output, so replies, approvals, questions, subagents and diffs show up as a proper chat, not terminal text. Turn on any of them in **Settings → Agents**.
-
-| Agent | In short |
-| :--- | :--- |
-| [**Antigravity**](https://antigem.github.io/docs/agents/antigravity/) | Google's `agy` CLI on your Google plan: live quota, security presets and cloud agents. |
-| [**Claude Code**](https://antigem.github.io/docs/agents/claude-code/) | Anthropic's `claude` CLI: your Claude plan or Console account, or OpenRouter, Kimi, DeepSeek and GLM with your own key. |
-| [**OpenCode**](https://antigem.github.io/docs/agents/opencode/) | The open-source agent: 200+ providers, local models with Ollama or LM Studio, and free models with no account. |
-| [**Codex**](https://antigem.github.io/docs/agents/codex/) | OpenAI's `codex` CLI with your ChatGPT account: plan mode, `/review` and queued messages. |
-| [**DeepSeek Harness**](https://antigem.github.io/docs/agents/deepseek-harness/) | DeepSeek's `dsh`: 24 built-in providers or your own OpenAI, Anthropic or Gemini endpoint. In the normal (arm64) app for now. |
-
-- [**Bring your own models**](https://antigem.github.io/docs/agents/bring-your-own-models/): use other providers, local models and free models with your own keys.
-- [**On-device models**](https://antigem.github.io/docs/power-features/on-device-models/): chat offline with a model that runs on the phone's GPU.
-
-### Chat and voice
-
-- [**Chat**](https://antigem.github.io/docs/using-the-app/chat/): streaming replies, tool cards with diffs, approvals, plan mode, subagents, images, costs and slash commands.
-- [**Jarvis**](https://antigem.github.io/docs/power-features/jarvis/): use the whole app by voice and hand over long tasks, even with the screen off.
-- [**Teams**](https://antigem.github.io/docs/power-features/teams/): AI members you work with like colleagues, each with a role, a memory and their own agent.
-- [**Global context**](https://antigem.github.io/docs/tools-and-extensions/global-context/) and [**agent memory**](https://antigem.github.io/docs/tools-and-extensions/agent-memory/): standing instructions and memory shared by every agent.
-
-### Build on the phone
-
-- [**Linux terminal**](https://antigem.github.io/docs/using-the-app/terminal/): Termux packages with `pkg`, Python, Node, Git and Go. No root and no proot.
-- [**Code editor and Git**](https://antigem.github.io/docs/using-the-app/editor-and-git/): a touch-friendly editor, diffs, commit, pull and push, plus [GitHub](https://antigem.github.io/docs/power-features/github/) sign-in.
-- [**Browser**](https://antigem.github.io/docs/using-the-app/browser/): preview your site, let the agent click around, or drive it with Playwright and Puppeteer.
-- [**Build Android apps**](https://antigem.github.io/docs/power-features/android-development/): Kotlin / Compose, Flutter and React Native, built on the phone.
-- [**Ubuntu chroot**](https://antigem.github.io/docs/power-features/ubuntu-chroot/): on rooted phones, a real Ubuntu with `apt`, `glibc` and `sudo` at full speed.
-- [**Linux desktop**](https://antigem.github.io/docs/power-features/x11-desktop/): XFCE or LXQt and Linux GUI apps through Termux:X11.
-- [**Checkpoints**](https://antigem.github.io/docs/power-features/project-checkpoints/): a hidden copy of the project before every message, to undo what an agent did.
-
-### Tools for your agents
-
-- [**Built-in MCP servers**](https://antigem.github.io/docs/tools-and-extensions/built-in-mcp-servers/): one tap gives every agent the browser, the terminal, your phone, your notes, themes, pets and more.
-- [**Plugins**](https://antigem.github.io/docs/tools-and-extensions/custom-plugins/) and [**skills**](https://antigem.github.io/docs/tools-and-extensions/skills/): add tools and know-how to the agents, from a ZIP or a GitHub repository ([Plugin SDK](extension_docs/README.md)).
-- [**Mini apps**](https://antigem.github.io/docs/power-features/mini-apps/): small apps that run like real Android apps, from the store or built by an agent.
-- [**Reverse engineering**](https://antigem.github.io/docs/power-features/reverse-engineering/): REA lets agents unpack APKs and dig into Flutter, React Native and native code.
-- [**Android automation**](https://antigem.github.io/docs/power-features/android-automation/): agents tap, type and read the phone, or use apps on a hidden virtual screen (beta).
-- [**Network Interceptor**](https://antigem.github.io/docs/power-features/network-interceptor/): see, edit and replay what the apps on your phone send, and let agents read the traffic.
-
-### Your phone, your way
-
-- [**Themes**](https://antigem.github.io/docs/settings/themes/): light, dark and custom themes, with drawn wallpapers or your own picture.
-- [**Pets**](https://antigem.github.io/docs/power-features/pets/): Gemmy and friends show which chats need you, even over other apps, with more in the Pet Store.
-- [**Floating chat**](https://antigem.github.io/docs/using-the-app/floating-chat-and-gemmy/): chat and keep notes on top of any other app.
-- [**Home screen**](https://antigem.github.io/docs/power-features/home-screen/): widgets for chats and scripts, any chat as an icon, and your files in other apps.
-- [**Private Space**](https://antigem.github.io/docs/power-features/private-space/): passwords, API keys and 2FA codes, encrypted and out of reach of the agents.
-- [**Your language**](https://antigem.github.io/docs/settings/language/): languages made by the community, or let an agent translate the app.
-- [**Notes and files**](https://antigem.github.io/docs/using-the-app/files-and-notes/): notes, to-dos and a file manager, also open to the agents.
-- [**Backups**](https://antigem.github.io/docs/power-features/backups/) and [**data protection**](https://antigem.github.io/docs/power-features/data-protection/): back up the environment, projects and chats, and guard against an accidental uninstall.
-
-### Run the agents elsewhere
-
-- [**Connect to PC**](https://antigem.github.io/docs/power-features/connect-to-pc/): use the agents on your PC from the phone, with [AntiGem for PC](https://github.com/antigem/antigem_for_pc) (a VS Code extension, or in your browser without VS Code). Same chats on both.
-- [**Server mode**](https://antigem.github.io/docs/power-features/server-mode/): run the agents on your own VPS, so they keep working while the phone sleeps. Full guide: [docs/remote-server.md](docs/remote-server.md).
-- **Cloud agents**: run [Antigravity](https://antigem.github.io/docs/agents/antigravity/) chats on a Google cloud machine.
-
-> [!CAUTION]
-> A server on the internet is a target. Before you put the bridge on one, read the security part of the [server guide](docs/remote-server.md) and test your protections yourself.
-
----
-
-## Download
-
-Get the latest APK from [Releases](https://github.com/antigem/antigem/releases). [Which APK to pick](https://antigem.github.io/docs/getting-started/downloads/), and [how to install it](https://antigem.github.io/docs/getting-started/installation/). Coming from the old `com.termux` build? See [Moving from the old app](https://antigem.github.io/docs/getting-started/moving-from-the-old-app/).
-
-**Termux inside, not a Termux fork.** The app is written from scratch and uses Termux's terminal libraries, bootstrap and packages. It installs as `ai.antigem` next to the Termux app, and rewrites each package for its own path instead of using proot, so everything runs at full speed. The common `termux-*` commands are built in; for the rest, install AntiGem's [Termux:API](https://github.com/antigem/termux-api/releases) and [Termux:X11](https://github.com/antigem/termux-x11/releases/latest) companions ([details](https://antigem.github.io/docs/other-apps/termux-companions/)).
-
----
-
-## How it works
-
-The app talks to a local Go server, the bridge, which starts the agents and relays their work. More on the website: [How it works](https://antigem.github.io/docs/getting-started/how-it-works/).
-
-```
-┌──────────────────────────────────────────────────────────────────────────┐
-│                           AntiGem Android app                            │
-│         Compose UI · terminal · editor · browser · MCPs · Jarvis         │
-└───────────────────────┬─────────────────────────────────┬────────────────┘
-                        │ HTTP / WebSocket                │ HTTP / WS
-                        │ localhost:1234                  │ localhost:1235
-┌───────────────────────┴────────────────────────┐   ┌────┴────────────────┐
-│              agy_ide_bridge (Go)               │   │   Antigravity hub   │
-│      Git · files · plugins · agent relays      ├──►│      agy --hub      │
-│       starts and supervises every agent        ├─┐ │  (Google's agy CLI) │
-└───────┬──────────────────┬──────────────────┬──┘ │ └─────────────────────┘
-        │ stream-json      │ HTTP + SSE       │    └─ JSON-RPC (stdio) ─┐
-        │                  │                  │ JSON-RPC (stdio)        │
-┌───────┴────────┐ ┌───────┴────────┐ ┌───────┴────────┐ ┌──────────────┴─┐
-│  Claude Code   │ │    OpenCode    │ │     Codex      │ │DeepSeek Harness│
-│  one process   │ │   one shared   │ │   one shared   │ │   one shared   │
-│    per chat    │ │ opencode serve │ │codex app-server│ │   dsh process  │
-└────────────────┘ └────────────────┘ └────────────────┘ └────────────────┘
+Optional on-device / companion engines:
+• netcap (Go, bundled in debug APK): VPN / root transparent traffic interceptor + API client
+• LiteRT-LM: offline GPU/CPU on-device LLM inference inside the Android process
+• Ubuntu chroot (rooted devices): native glibc Ubuntu running a static Linux bridge on ports +100
 ```
 
+### Repository & Gradle Module Structure
+
+| Module / Directory | Language | Responsibility |
+| :--- | :--- | :--- |
+| `app/` | Kotlin / Jetpack Compose | Main UI, 10 top-level panes, foreground services, overlays, widgets, 14 built-in MCP servers, onboarding, themes |
+| `agy_ide_bridge/` | Go `1.26.12` | Local HTTP/WebSocket bridge supervising agent CLIs, Git, filesystem, storage analyzer, checkpoints, memory, plugins, skills |
+| `netcap/` | Go `1.26.12` | Standalone Network Interceptor engine (gVisor TUN / transparent proxy, rules, `goja` scripts, SQLite flow store, Postman-like API client) |
+| `chat-models/` | Kotlin | Shared serializable DTOs (`AgentKind`, conversations, messages, tool calls, quotas) |
+| `chat-engine/` | Kotlin | Platform-independent trajectory/chat parsing, inline media cache, power policies |
+| `pet-engine/` | Kotlin / Compose | Vector pet simulation and 8 built-in animated characters |
+| `wire-proto/` | Kotlin / Wire | Generated gRPC/Protobuf clients for Antigravity (`LanguageServerService.proto`, `Voice.proto`) |
+| `i18n-core/` | Kotlin | Zero-overhead table-driven localization runtime generated from `app/src/main/assets/i18n/en.json` |
+| `termux-terminal-emulator-build/` | Java / NDK C | Compiles `libtermux.so` PTY backend with 16 KB ELF page alignment |
+| `termux-am-build/` | Java | Compiles standalone `am.apk` bound to the custom `applicationId` (`ai.mas.app`) |
+| `optional_skills/` | ZIP archives | Optional skills hosted separately on GitHub (not bundled in the APK) |
+
 ---
 
-## Building from source
+## How Antigravity & Other Coding Agents Work in MAS
 
-**Requirements:** JDK 21, the Android SDK (API 37), Android NDK 27.1.12297006 for the Termux terminal library and Go 1.26.5 or newer for the bridge.
+Each agent runs its **real CLI binary** inside the app's Linux environment (Termux without root/proot, rooted Ubuntu chroot, your own VPS over SSH tunnel, or a paired PC). MAS parses each CLI's structured output into native chat cards, diffs, approvals, subagents, and token stats:
+
+| Agent | Runtime Process | Bridge Protocol | Key Details |
+| :--- | :--- | :--- | :--- |
+| **Antigravity (`agy`)** | `agy --hub --hub-port=<port>` | gRPC over HTTP/2 + WebSocket | Live quotas, multi-account switching, cloud agent previews, live bidirectional Voice Calls (`Voice.proto`), optional `--no-telemetry` proxy blocking Clearcut uploads (`play.googleapis.com`). Security token header (`x-ag<token>_9qx`) is patched in place on Linux/Android. |
+| **Claude Code (`claude`)** | One `claude` process per chat | NDJSON (`stream-json`) over stdio | Supports Claude plan, Console API, or Anthropic-compatible endpoints (OpenRouter, DeepSeek, Kimi, GLM). Handles thinking, fast mode, approvals, rewind/fork, memory, and subagents. |
+| **OpenCode (`opencode`)** | One shared `opencode serve` | HTTP + SSE proxy on random loopback port | Runs 200+ providers, free models, or local **Ollama / LM Studio** endpoints. Bridge injects random server password per request; Android runs via bundled glibc loader. |
+| **Codex (`codex`)** | One shared `codex app-server` | JSON-RPC over stdio | Plan mode, `/review`, reasoning effort, queued follow-ups, WebRTC voice route, ChatGPT login or custom OpenAI-compatible API endpoint. |
+| **DeepSeek Harness (`dsh`)** | One shared `dsh --profile sdk` | JSON-RPC 2.0 + Unix socket | Uses Termux Node.js + JS shims for native deps on arm64. Supports 24 built-in provider presets or custom OpenAI/Anthropic/Gemini endpoints. |
+| **On-Device Models** | In-process **LiteRT-LM** | Direct Kotlin API (`.so` downloaded on demand) | Fully offline GPU/CPU inference (e.g., Gemma 4, Qwen 2.5, Gemma 3n) with KV-cache slots and thinking stream. |
+
+### Built-In MCP Servers (Exposed Locally on `127.0.0.1`)
+
+Every agent can connect to MAS's local MCP endpoints (authenticated by `X-Device-Id`):
+`/browser` (`browser_mcp`), `/terminal` (`terminal_mcp`), `/android` (`android_automation_mcp` via Accessibility / ADB / Shizuku / Root), `/notes` (`notes_mcp`), `/jarvis` (`jarvis_mcp`), `/theme` (`theme_mcp`), `/language` (`language_mcp`), `/pet` (`pet_mcp`), `/mini_app_developer`, `/extension_developer`, `/team` (`team_mcp`), `/network` (`network_mcp` via `netcap`), `/google_flow`, and stdio `rea-mcp`.
+
+---
+
+## Jarvis — Hands-Free Voice Assistant
+
+**Jarvis** lets you control the entire MAS workspace by voice — even with the screen off or while using other apps:
+
+- **Foreground microphone service & Quick Settings tile** (`JarvisService`, `JarvisTileService`, `JarvisTalkActivity`) for wake-phrase activation, push-to-talk, or headset button triggers.
+- **Floating voice orb** (`JarvisFloating` overlay) that stays accessible over any app, showing listening, thinking, speaking, and waiting states.
+- **110+ MCP tools (`jarvis_mcp`)** — Jarvis can open/manage chats, dispatch background tasks to agents, inspect the IDE/Git/GitHub/GitLab, coordinate **Teams**, read/adjust settings, check timers, and speak approvals aloud.
+- **Flexible voice engines** — offline Android `SpeechRecognizer` / Android TTS by default, or optional OpenAI, Google Cloud TTS, Fish Audio, ElevenLabs, or any custom OpenAI-compatible TTS endpoint.
+- **Dedicated 10-area settings** — Agent, Setup, Personality, Waking, Listening & sending, Voice output, Manager & tasks, Approvals, Screen & look, and Jarvis chat.
+
+---
+
+## Special Feature: Floating On-Screen Character (Assistant Pets)
+
+MAS includes an animated **on-screen assistant character** (**Gemmy** and friends) powered by the `:pet-engine` Compose vector engine and custom sprite packs:
+
+- **Floats over other apps** (`PetFloating` using `SYSTEM_ALERT_WINDOW`) — keeps watch while you switch between apps, browse, or lock/unlock your phone.
+- **Live agent status at a glance** — reacts dynamically when chats are working, need approval, finish, hit an error, or sit idle; tapping opens the floating chat directly.
+- **8 built-in vector characters** — **Gemmy**, **Kitsu**, **Frost**, **Beep**, **Mochi**, **Cinder**, **Mist**, and **Lotl** — each with idle/move/reaction animations (wave, dance, hop, spin, eat, yawn, happy, surprised, love, angry, dizzy).
+- **Custom Pet Store & MCP (`pet_mcp`)** — import sprite-sheet ZIP packs, preview actions, tune FPS/size/behavior/power settings, or let agents create and control pets directly.
+- **Always-on persistence** — comes back automatically after Android reclaims the app or reboots (when enabled), with an explicit **Exit** action to hide it anytime.
+
+---
+
+## Optional Downloadable Skills
+
+The two video editing skill archives in [`optional_skills/`](optional_skills/) are **not pre-bundled inside the APK**:
+
+- `optional_skills/ai-video-editor.zip`
+- `optional_skills/ROBLOX_VIDEO_AUTOMATION_SKILL.zip`
+
+During first-time setup (immediately after local Linux environment setup completes), MAS displays a popup dialog asking if you would like to download either or both skills directly from this repository into your local skills folders. You can also skip them and install manually later.
+
+---
+
+## Other Core Features
+
+- **Code Editor & Git** — Sora Editor with TextMate highlighting, multi-tab editing, project search/replace, diff viewer, GitHub & GitLab (including self-hosted) integration.
+- **Linux Terminal & Desktop** — Full Termux PTY/tmux shell, repeating virtual extra keys, custom fonts/colors, optional rooted Ubuntu chroot, and X11 desktop (XFCE/LXQt via companion Termux:X11).
+- **Built-in Browser** — Multi-tab WebView browser, Eruda DevTools, Chrome-compatible Node.js extension host, background media playback, and CDP endpoint (`127.0.0.1:9222`) for Playwright/Puppeteer.
+- **Teams** — Multi-agent group chats where named AI members have distinct roles, memories, models, routines, tasks, and approval inboxes.
+- **Private Space** — Zero-knowledge encrypted vault (`AES-256-GCM`, `Argon2id`, `FLAG_SECURE`, Keystore biometrics, TOTP 2FA codes) hidden from AI agents.
+- **Mini Apps (`.agapp`)** — Sandboxed installable mini apps with multi-task windows, alarms, notifications, storage, and guarded MCP access.
+- **Network Interceptor & Virtual Screen** — Per-app VPN/root capture, breakpoints, JS scripting, API testing client, and an invisible secondary virtual display for Android app automation.
+- **Android Development & REA** — On-phone builders for Kotlin/Compose, Flutter, and React Native, plus optional REA reverse-engineering MCP integration.
+- **44 Built-In Themes & Custom Languages** — Light/dark themes with procedural or custom photo wallpapers, blur/glass effects, custom fonts, and downloadable language packs.
+
+---
+
+## Permissions & Safety
+
+- **No analytics / no hidden backend** — everything stays on-device unless you explicitly connect an AI provider, remote server, or download optional assets.
+- **Signature-protected IPC** — `TermuxService`, `TermuxApiReceiver`, and `TermuxOpen*` require `${applicationId}.permission.RUN_COMMAND` / `.API` (`protectionLevel="signature"`).
+- **Empty Device Admin** — `device_admin_policies.xml` declares `<uses-policies />` strictly as an optional accidental-uninstall shield.
+- **Scoped FileProvider** — private folders (`shared_prefs`, `databases`, `app_webview`) are excluded from sharing.
+- **Signed deep links & `allowBackup="false"`** — prevents external apps from forging commands and keeps credentials out of cloud backups.
+- **Note for distribution:** Because Termux execution, VPN capture, accessibility automation, and all-files access require `targetSdk=28` and special Android permissions, this app is intended for **direct APK sideloading** rather than Google Play.
+
+---
+
+## Building from Source
+
+### Requirements
+- **JDK 21**
+- **Android SDK** (API `37` / `37.0` / `37.2`, Build-Tools `36.0.0` / `37.0.0`)
+- **Android NDK** `27.1.12297006`
+- **Go** `1.26.12` or newer
+- `xz` utility
+
+### Build Steps
 
 ```bash
-git clone https://github.com/antigem/antigem.git
-cd antigem
+git clone https://github.com/manojm642009-c/MAS.git
+cd MAS
 git submodule update --init --depth 1 termux-am termux-terminal-emulator
 
-# Build the debug APK, or build and install it on a connected phone
-./gradlew assembleDebug
-./gradlew installDebug
+# Create local.properties pointing to your Android SDK
+echo "sdk.dir=/path/to/android-sdk" > local.properties
 
-# x86_64 instead of arm64
-./gradlew assembleDebug -Pabi=x86_64
+# Build the arm64 MAS APK (bundles Go bridge, Ubuntu chroot bridge, netcap, and am.apk)
+./gradlew :app:assembleDebug \
+  -PappId=ai.mas.app \
+  -PappName="MAS" \
+  -Pnetcap=bundle \
+  -Pchroot=true
 ```
 
-The APK is written to `app/build/outputs/apk/debug/`. The arm64 debug build is its own app, **AntiGem Dev** (`ai.antidev`), so it installs next to the release one. Debug builds include the Ubuntu chroot's bridge; a release build adds it with `-Pchroot=true`. `./scripts/build_all_apks.sh` builds and copies the APK to `output/` (`--release`, `--x86_64` and `--chroot` choose the build). The project layout and more: [Build from source](https://antigem.github.io/docs/developers/build-from-source/).
+Output APK: `app/build/outputs/apk/debug/antiGem-chroot-debug.apk`
 
-### Custom package ID and app name
-
-To install a separate debug app called **My Coder**, run either command from the project root. No source edits are needed.
-
-```bash
-./gradlew :app:assembleDebug -PappId=io.mycoder -PappName="My Coder"
-# Or copy the APK to output/ with the build script
-./scripts/build_all_apks.sh --app-id io.mycoder --app-name "My Coder"
-```
-
-Both flags are optional. Choose a unique package ID of **exactly 10 ASCII characters**, including dots, so AntiGem can rewrite Termux paths in place. The display name can contain spaces. See the [custom build guide](docs/change-package-name-and-icon.md) for defaults, GitHub Actions, icons and signing.
-
+> **Package ID rule:** Termux path relocation rewrites `com.termux` byte-for-byte in binaries, so any custom `-PappId` must be **exactly 10 ASCII characters** including dots (e.g., `ai.mas.app`).
 
 ---
 
-## Related projects
+## Attribution & License
 
-AntiGem comes in parts that link to each other:
+MAS is built upon the open-source [antigem/antigem](https://github.com/antigem/antigem) project (Copyright © 2026 Santosh Kurmi) and includes UI adaptations referenced from [Mangi-11/Eta](https://github.com/Mangi-11/Eta).
 
-| Project | What it is | Repository |
-|---|---|---|
-| **AntiGem** (Android app) | The coding agents, a Linux terminal, an editor and a browser on your phone. With **Connect to PC** it also uses the agents of a PC that runs AntiGem for VS Code. | [antigem/antigem](https://github.com/antigem/antigem) |
-| **AntiGem for PC** | The same agents and chat on your computer: a VS Code extension, or lightweight in your browser without VS Code. Its **Connect phone** lets the app on your phone use them. | [antigem/antigem_for_pc](https://github.com/antigem/antigem_for_pc) · install: [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=santoshkurmi.antigem-vscode-extension), [Open VSX](https://open-vsx.org/extension/santoshkurmi/antigem-vscode-extension) |
-| **AntiGem Browser Bridge** (Chrome extension) | Lets agents in AntiGem for VS Code use your real Chrome. Not needed by the Android app, which has its own browser. | [antigem/antigem-browser-extension](https://github.com/antigem/antigem-browser-extension) · not in the Chrome Web Store yet: installed with *Load unpacked* from AntiGem for VS Code |
-| **AntiGem Languages** | The app's translations, made by the people who use it and downloaded from **Settings → Language → Get more languages** (the app ships only English). Also the step-by-step guide to adding or improving a language, the file format and the check every translation passes. | [antigem/antigem_languages](https://github.com/antigem/antigem_languages) |
-| **AntiGem mini apps** | The official mini apps (Habits, Pocket Notes, Sky, Gallery, Focus, Dev Toolbox, Explorer, Showcase), installed from **Mini Apps → Get apps**. Also the guide to building and publishing your own: real app sources using every SDK feature, signed `.agapp` packages, the catalog format and the `agapp.mjs publish` tool. | [antigem/antigem_mini_apps](https://github.com/antigem/antigem_mini_apps) |
-
----
-
-## Contributing
-
-Issues, ideas and pull requests are welcome. Before you open an issue, read the [issue guide](ISSUE_GUIDE.md). Before you write code, read [CONTRIBUTING.md](CONTRIBUTING.md): every pull request needs an issue that a maintainer approved first. **Translations** go to [AntiGem Languages](https://github.com/antigem/antigem_languages): its README shows how to add or update a language, with or without git. For help, join the [Discord server](https://discord.gg/pJvvTDTc6G) or the [WhatsApp community](https://chat.whatsapp.com/IGQX8q9zSVV0RarG70sclV?s=cl&p=a&mlu=4&ilr=4).
-
-**Docs and guides:** the user guide lives on the [website](https://antigem.github.io/docs/): how to install and set up AntiGem, every screen and setting, the agents, MCP, plugins, mini apps, how-to guides and troubleshooting. Its source is a separate repository, [antigem/antigem_website](https://github.com/antigem/antigem_website). The docs are new and need improvement: if you figured something out, found a page that's wrong or unclear, or want to add a guide or screenshots, please contribute there (every docs page has an **Edit this page on GitHub** link).
-
-## Privacy
-
-Versions before **2.0.8-beta.2** used [TelemetryDeck](https://telemetrydeck.com) to count installs and updates (never chats, prompts, code, files, account emails or API keys). From **2.0.8-beta.2** on it is removed: the app has no analytics or tracking at all and sends nothing about you or how you use it.
-
-Why? Honestly, you showed up too fast. So many of you installed AntiGem that the monthly limit of the analytics plan was used up within a few days, and the bigger plan costs more than the maintainer's monthly momo budget 🥟. So we stopped counting you and decided to just be happy you're here.
-
-## Support AntiGem
-
-AntiGem is free, open-source, has no ads and no tracking. It runs on tea, late nights, help from kind [contributors](https://github.com/antigem/antigem/graphs/contributors), and an alarming amount of electricity. Agents don't run on air — they run on electricity, and electricity (and momos) run on money.
-
-If AntiGem has saved you some time, rescued you from a laptop-less emergency, or just made coding on your phone feel unfairly cool, you can help restore the maintainer's momo budget:
-
-[![Buy Me a Momo](https://img.shields.io/badge/Buy%20Me%20a%20Momo-%F0%9F%A5%9F%20buymemomo.com%2Fantigem-FF6B8A?style=for-the-badge)](https://buymemomo.com/antigem)
-
-**Broke too?** Totally fair. Starring the repo, telling a friend about AntiGem, or reporting a bug helps just as much — no momos were harmed in this decision.
-
-### GitHub star history
-
-<a href="https://www.star-history.com/#antigem/antigem&amp;Date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=antigem/antigem&amp;type=Date&amp;theme=dark">
-    <img src="https://api.star-history.com/svg?repos=antigem/antigem&amp;type=Date" alt="AntiGem’s GitHub stars over time" width="100%">
-  </picture>
-</a>
-
-### GitHub downloads
-
-[![Total GitHub release downloads over time and APK downloads by version](https://raw.githubusercontent.com/antigem/antigem/download-stats/downloads.svg)](https://github.com/antigem/antigem/releases)
-
-The total includes all release files. The bars count APK downloads across all builds of each version, including updates and repeat downloads.
-
-## Disclaimer
-
-AntiGem is an independent project. It is not affiliated with, endorsed by or sponsored by Google, Anthropic, OpenAI, OpenCode, DeepSeek or any other AI provider. Antigravity, Claude, Claude Code, Codex, DeepSeek and other product names are trademarks of their owners and are used here only to say which tools the app works with.
-
-AntiGem does not include these tools. You install each one from its official source and sign in with that tool's own login, and the app gives you an interface on top of it. Your use of each tool and account is covered by that provider's own terms, the same as when you use the tool from a terminal.
-
-AntiGem is free software, provided as is, without warranty, as described in the [license](LICENSE).
-
-## License
-
-Copyright (C) 2026 Santosh Kurmi. Licensed under the [GNU General Public License v3.0](LICENSE) or any later version.
+Licensed under the **[GNU General Public License v3.0](LICENSE)** (GPLv3).

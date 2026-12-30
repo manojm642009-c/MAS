@@ -97,6 +97,7 @@ fun OnboardingHost(
     var installing by remember { mutableStateOf(false) }
     var finishing by remember { mutableStateOf(false) }
     var languageOpen by rememberSaveable { mutableStateOf(false) }
+    var showOptionalSkills by rememberSaveable { mutableStateOf(false) }
     val unsupported = remember { LocalEnvironmentManager.isUnsupported32BitDevice() }
 
     fun go(to: SetupStep) {
@@ -202,7 +203,14 @@ fun OnboardingHost(
                             SetupStep.LINUX -> LinuxSetupStep(
                                 authPreferences = prefs,
                                 standalone = false,
-                                onDone = { setLinux(it); go(SetupStep.AGENTS) },
+                                onDone = {
+                                    setLinux(it)
+                                    if (!FirstSetup.optionalSkillsPrompted && (it == FirstSetup.Linux.INSTALLED || it == FirstSetup.Linux.CHROOT)) {
+                                        showOptionalSkills = true
+                                    } else {
+                                        go(SetupStep.AGENTS)
+                                    }
+                                },
                                 onServerOrPc = { go(SetupStep.SERVER) },
                                 onSkip = { setLinux(FirstSetup.Linux.SKIPPED); go(SetupStep.AGENTS) },
                                 onInstallingChange = { installing = it }
@@ -271,6 +279,20 @@ fun OnboardingHost(
             }
             // over the welcome page (the setup's own sheet, not another window)
             LanguagePickerSheet(picker, scene, onDismiss = { languageOpen = false })
+            if (showOptionalSkills) {
+                OptionalSkillsDownloadDialog(
+                    onDismiss = {
+                        showOptionalSkills = false
+                        FirstSetup.setOptionalSkillsPrompted(true)
+                        go(SetupStep.AGENTS)
+                    },
+                    onDone = {
+                        showOptionalSkills = false
+                        FirstSetup.setOptionalSkillsPrompted(true)
+                        go(SetupStep.AGENTS)
+                    }
+                )
+            }
         }
     }
 }

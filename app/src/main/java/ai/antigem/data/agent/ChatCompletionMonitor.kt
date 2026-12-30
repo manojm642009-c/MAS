@@ -98,6 +98,7 @@ object ChatCompletionMonitor {
     }
 
     private fun onFinished(c: Conversation) {
+        ai.antigem.data.context.MasContextOrchestrator.onTurnFinished(c.id, c.notFullyIdle)
         // Jarvis' own chat finishing is part of every voice exchange: no buzz and no announcement for it
         if (JarvisPreferences.isJarvisChat(c.id)) return
         // a Teams member's chat: no buzz, widget tick, memory sync or announcement (Teams has its own rules)

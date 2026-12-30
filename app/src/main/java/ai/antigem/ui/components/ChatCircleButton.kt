@@ -53,10 +53,12 @@ internal fun ChatCircleButton(
     content: @Composable () -> Unit
 ) {
     val config = LocalUiSurfaceConfig.current
+    val tapHaptic = rememberMasTapHaptic()
+    val hapticClick = remember(onClick, tapHaptic) { { tapHaptic(); onClick() } }
     // Miuix 0.9.5-rc06 GlassIconButton always disables shading internally.
     if (backdrop != null && config.liquid == null) {
         GlassIconButton(
-            onClick = onClick,
+            onClick = hapticClick,
             backdrop = backdrop,
             // The explicit backdrop already includes the header band at the selected strength.
             inheritTopBarMaterial = false,
@@ -82,8 +84,8 @@ internal fun ChatCircleButton(
         }
         Box(
             modifier.size(size).then(paint)
-                .then(if (reducedMotion) Modifier else Modifier.glassPress(interaction))
-                .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick),
+                .then(if (reducedMotion) Modifier else Modifier.masTapScale(interaction, pressedScale = 0.92f).glassPress(interaction))
+                .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = hapticClick),
             contentAlignment = Alignment.Center
         ) { content() }
     }

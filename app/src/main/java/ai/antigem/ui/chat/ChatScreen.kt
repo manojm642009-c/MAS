@@ -1475,6 +1475,10 @@ fun ChatScreen(
         trim = { viewModel.trimOpenChat(convKey) },
     )
     val showWorkingRow = (isRunningOrStreaming || holdingTail) && !waitingForUser && !footerShown
+    val liveCmds by viewModel.runningCommands.collectAsState()
+    val bgCmds = remember(liveCmds) { liveCmds.filter { it.isBackground } }
+    val bgNotIdle = !isRunningOrStreaming && !waitingForUser && (currentConv?.notFullyIdle == true)
+    val showBgSpinner = bgCmds.isNotEmpty() || bgNotIdle
 
     // Applied in the same layout pass as the new content (not a frame later), so the end of the chat (the working
     // row) never drops below the screen while the reply grows: the output grows above it
@@ -3200,6 +3204,18 @@ fun ChatScreen(
                                             claude = isClaudeChat,
                                             // leaves in the frame the reply's footer arrives, which fades in in its place
                                             modifier = Modifier.animateItem(fadeInSpec = tween(180), placementSpec = null, fadeOutSpec = null)
+                                        )
+                                    }
+                                }
+                                if (showBgSpinner) {
+                                    item(key = "bg_working_spinner", contentType = "bg_working_spinner") {
+                                        val earliest = bgCmds.minOfOrNull { it.startedAtMs } ?: 0L
+                                        val count = maxOf(bgCmds.size, if (bgNotIdle) 1 else 0)
+                                        ai.antigem.ui.components.BackgroundTaskSpinnerRow(
+                                            color = ai.antigem.theme.AppColors.warning,
+                                            taskCount = count,
+                                            startedAtMs = earliest,
+                                            modifier = Modifier.animateItem(fadeInSpec = tween(180), placementSpec = null, fadeOutSpec = tween(140))
                                         )
                                     }
                                 }

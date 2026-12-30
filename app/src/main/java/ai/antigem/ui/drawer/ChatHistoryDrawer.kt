@@ -1,5 +1,8 @@
 package ai.antigem.ui.drawer
 
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.ui.graphics.graphicsLayer
+
 import ai.antigem.data.attention.AttentionHub
 import ai.antigem.data.preferences.PinnedChats
 import ai.antigem.data.preferences.NavigationChat
@@ -881,6 +884,45 @@ private fun StatusDot(color: Color) {
     Spacer(Modifier.padding(start = 8.dp).size(6.dp).background(color, CircleShape))
 }
 
+/** Compact rotating ring shown in the Sessions drawer for active foreground or background chats. */
+@Composable
+private fun DrawerRunningSpinner(color: Color, startPadding: Boolean = true) {
+    val reduced = ai.antigem.ui.foundation.LocalReducedMotion.current
+    val angle = if (reduced) 0f else {
+        val transition = androidx.compose.animation.core.rememberInfiniteTransition(label = "drawerRunSpin")
+        transition.animateFloat(
+            initialValue = 0f,
+            targetValue = 360f,
+            animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+                animation = androidx.compose.animation.core.tween(900, easing = androidx.compose.animation.core.LinearEasing)
+            ),
+            label = "drawerRunAngle"
+        ).value
+    }
+    androidx.compose.foundation.Canvas(
+        Modifier
+            .then(if (startPadding) Modifier.padding(start = 8.dp) else Modifier)
+            .size(12.dp)
+            .graphicsLayer { rotationZ = angle }
+    ) {
+        val stroke = 1.8.dp.toPx()
+        drawCircle(
+            color = color.copy(alpha = 0.24f),
+            style = androidx.compose.ui.graphics.drawscope.Stroke(width = stroke)
+        )
+        drawArc(
+            color = color,
+            startAngle = -90f,
+            sweepAngle = 110f,
+            useCenter = false,
+            style = androidx.compose.ui.graphics.drawscope.Stroke(
+                width = stroke,
+                cap = androidx.compose.ui.graphics.StrokeCap.Round
+            )
+        )
+    }
+}
+
 @Composable
 private fun ChatHistoryItemRow(
     row: HistoryRow.Session,
@@ -986,6 +1028,7 @@ private fun ChatHistoryItemRow(
                     }) { size, mono -> AgentLogo(conv.agent, Modifier.size(size), monochrome = mono) }
                 }
             }
+            val showSpinner = (running || background) && !waiting && !failed
             if (activeInst != null) {
                 Box(
                     Modifier.clip(CircleShape).clickable(role = Role.Button) { onTerminateInstance(activeInst, rowTitle) }
@@ -993,8 +1036,14 @@ private fun ChatHistoryItemRow(
                         .a11yMinTouchTarget(LocalTalkBackOn.current).size(36.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Spacer(Modifier.size(6.dp).background(dot ?: ai.antigem.theme.AppColors.success, CircleShape))
+                    if (showSpinner) {
+                        DrawerRunningSpinner(dot ?: ai.antigem.theme.AppColors.warning, startPadding = false)
+                    } else {
+                        Spacer(Modifier.size(6.dp).background(dot ?: ai.antigem.theme.AppColors.success, CircleShape))
+                    }
                 }
+            } else if (showSpinner && dot != null) {
+                DrawerRunningSpinner(dot)
             } else if (dot != null) StatusDot(dot)
         }
         ChatContextMenu(
