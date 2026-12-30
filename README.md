@@ -23,7 +23,7 @@
 
 ## Overview
 
-**MAS** (`ai.mas.app`) is an open-source Android AI coding environment built on top of [antigem/antigem](https://github.com/antigem/antigem) (GPLv3), customized with:
+**MAS** (`ai.mas.app`) is an open-source Android AI coding environment and mobile workspace featuring:
 
 - **MAS rebrand & custom visual identity** — obsidian-indigo crystal **M** adaptive launcher icon, matching launch splash, **MAS** wordmark, monochrome notification icon, and updated labels across the app and built-in guide.
 - **Tactile UI polish** — lightweight GPU-accelerated spring press animations and subtle haptics across Settings rows, composer action buttons, header buttons, and bottom navigation tabs ([`MasTapMotion.kt`](app/src/main/java/ai/antigem/ui/components/MasTapMotion.kt)) while keeping the familiar layout intact.
